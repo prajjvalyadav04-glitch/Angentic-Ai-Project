@@ -7,9 +7,13 @@ function clean(v) {
 
 function loadServiceAccount() {
   // Option 1: three short variables (easiest on Render)
-  const projectId = clean(process.env.FIREBASE_PROJECT_ID);
-  const clientEmail = clean(process.env.FIREBASE_CLIENT_EMAIL);
-  const privateKey = clean(process.env.FIREBASE_PRIVATE_KEY);
+  const pick = (...names) => {
+    for (const n of names) if (clean(process.env[n])) return clean(process.env[n]);
+    return "";
+  };
+  const projectId = pick("FIREBASE_PROJECT_ID", "PROJECT_ID", "project_id");
+  const clientEmail = pick("FIREBASE_CLIENT_EMAIL", "CLIENT_EMAIL", "client_email");
+  const privateKey = pick("FIREBASE_PRIVATE_KEY", "PRIVATE_KEY", "private_key");
   if (projectId && clientEmail && privateKey) {
     return { project_id: projectId, client_email: clientEmail, private_key: privateKey };
   }
@@ -33,10 +37,10 @@ function loadServiceAccount() {
 
   console.error(
     "Firebase variables seen by the app:",
-    Object.keys(process.env).filter((k) => k.toUpperCase().includes("FIRE"))
+    Object.keys(process.env).filter((k) => /FIRE|PROJECT_ID|CLIENT_EMAIL|PRIVATE_KEY/i.test(k))
   );
   throw new Error(
-    "Firebase credentials not found. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY."
+    "Firebase credentials not found. Set PROJECT_ID, CLIENT_EMAIL and PRIVATE_KEY."
   );
 }
 
@@ -46,4 +50,3 @@ serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
 export const app = getApps().length
   ? getApps()[0]
   : initializeApp({ credential: cert(serviceAccount) });
-
