@@ -11,7 +11,7 @@ function loadServiceAccount() {
   // B) Env variable with base64 of the JSON
   const b64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
   if (b64 && b64.trim()) {
-    return JSON.parse(Buffer.from(b64, "base64").toString("utf-8"));
+    return JSON.parse(Buffer.from(b64.trim(), "base64").toString("utf-8"));
   }
 
   // C) Render Secret File, or the local file
@@ -23,15 +23,17 @@ function loadServiceAccount() {
     if (existsSync(p)) return JSON.parse(readFileSync(p, "utf-8"));
   }
 
-  // Debug: show which FIREBASE-related env vars exist (names only, no values)
+  // Debug: names only, never values
+  console.error("ALL ENV VAR NAMES:", Object.keys(process.env).sort());
   console.error(
-    "Env vars containing 'FIREBASE':",
-    Object.keys(process.env).filter((k) => k.toUpperCase().includes("FIREBASE"))
+    "Secret file exists:",
+    existsSync("/etc/secrets/serviceAccountKey.json")
   );
   throw new Error("Firebase credentials not found");
 }
 
 const serviceAccount = loadServiceAccount();
+
 if (serviceAccount.private_key) {
   serviceAccount.private_key = serviceAccount.private_key.replace(/\\n/g, "\n");
 }
